@@ -4,10 +4,11 @@ import {z} from 'zod';
 import {cors,jsonBody,errorResponse,fail,HttpError} from '../lib/http.js';
 import {mcpActor} from '../lib/db.js';
 import {dispatch} from '../lib/operations.js';
-import {MATERIAL_LIBRARY,PART_EXT,ENV_EXT,EMITTER_EXT,BUILD_GUIDE} from '../lib/visual-contract.js';
+import {MATERIAL_LIBRARY,PART_EXT,ENV_EXT,EMITTER_EXT,BUILD_GUIDE,extDefaults} from '../lib/visual-contract.js';
+import {searchMaterials,materialManifest} from '../lib/polyhaven.js';
 const id=z.string().uuid(),rev=z.number().int().nonnegative(),props=z.record(z.unknown());
 function serverFor(actor){
- const server=new McpServer({name:'3ditorblox',version:'0.2.0'});
+ const server=new McpServer({name:'3ditorblox',version:'0.3.0'});
  function tool(name,description,schema,run){
    server.registerTool(name,{description,inputSchema:schema},async args=>{
      try{const data=await run(args);return {content:[{type:'text',text:JSON.stringify(data)}]};}
@@ -19,6 +20,9 @@ function serverFor(actor){
  tool('material_catalog','Read material presets, PBR parameter ranges, environment and particle settings. Studio visual extensions are rendered in TRblox, not native Roblox export.',{},async()=>({presets:MATERIAL_LIBRARY,partProperties:PART_EXT,environment:ENV_EXT,emitter:EMITTER_EXT}));
  tool('build_guide','Read player dimensions, collision size, studs, recommended doors/rooms/roads and playtest guidance before designing maps.',{},async()=>BUILD_GUIDE);
  tool('apply_material','Apply a PBR material preset to up to 500 existing parts, with optional supported property overrides. Native material and color export; PBR overrides are TRblox only.',{projectId:id,expectedRevision:rev,instanceIds:z.array(id).min(1).max(500),preset:z.enum(Object.keys(MATERIAL_LIBRARY)),overrides:props.optional()},({projectId,expectedRevision,instanceIds,preset,overrides})=>{if(overrides&&Object.keys(overrides).some(k=>!Object.hasOwn(PART_EXT,k)&&!['Color','Material','Transparency','Reflectance'].includes(k)))fail(400,'Only material properties may be overridden');return dispatch('apply_scene_operations',{projectId,expectedRevision,operations:[...new Set(instanceIds)].map(id=>({type:'update',id,properties:{...MATERIAL_LIBRARY[preset],...overrides}}))},actor);});
+ tool('search_materials','Search live Poly Haven CC0 texture catalog by keywords. Use returned asset ID with apply_texture.',{query:z.string().max(120).optional(),offset:z.number().int().min(0).max(10000).optional()},async({query,offset})=>{try{return await searchMaterials(query,offset,24);}catch{fail(502,'Poly Haven catalog unavailable');}});
+ tool('apply_texture','Apply real Poly Haven maps to existing parts. Uses source asset ID, not arbitrary URLs. Browser-only PBR maps; preserves native Material unless specified.',{projectId:id,expectedRevision:rev,instanceIds:z.array(id).min(1).max(500),assetId:z.string().regex(/^[a-z0-9][a-z0-9_-]{0,79}$/),resolution:z.enum(['1k','2k']).default('1k'),tiling:z.number().min(.25).max(16).default(1),material:z.string().optional()},async({projectId,expectedRevision,instanceIds,assetId,resolution,tiling,material})=>{let manifest;try{manifest=await materialManifest(assetId,resolution);}catch{fail(400,'Poly Haven asset unavailable or has no supported maps');}const properties={...extDefaults(PART_EXT),PBREnabled:true,PBRAsset:assetId,PBRResolution:resolution,PBRScale:tiling,PBRRoughness:manifest.maps.roughness?1:.65,PBRMetalness:manifest.maps.metalness?1:0,Color:[1,1,1],...(material?{Material:material}:{})};return dispatch('apply_scene_operations',{projectId,expectedRevision,operations:[...new Set(instanceIds)].map(id=>({type:'update',id,properties}))},actor);});
+ tool('reset_material','Remove PBR and external texture references from existing parts without deleting objects. Optionally also reset native material/color/transparency.',{projectId:id,expectedRevision:rev,instanceIds:z.array(id).min(1).max(500),resetNative:z.boolean().default(false)},({projectId,expectedRevision,instanceIds,resetNative})=>dispatch('apply_scene_operations',{projectId,expectedRevision,operations:[...new Set(instanceIds)].map(id=>({type:'update',id,properties:{...extDefaults(PART_EXT),...(resetNative?{Material:'Plastic',Color:[.64,.64,.64],Transparency:0,Reflectance:0}:{})}}))},actor));
  add('list_projects','List projects in the private studio workspace.',{});
  add('create_project','Create an empty scene with standard Roblox service roots.',{name:z.string().min(1).max(100)});
  add('get_project','Read complete scene including properties and revision.',{projectId:id});

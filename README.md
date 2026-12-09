@@ -32,3 +32,6 @@ GitHub Actions runs these on pushes. A lockfile must be generated and committed 
 
 ## Visual extension contract v0.2
 Call MCP `material_catalog` and `build_guide` before building; `apply_material` supports bulk application with bounded overrides. Create `StudioEnvironment` under Lighting and `StudioEmitter` under a Part or Attachment using existing revision-checked operations. Properties persist in scene JSON (no SQL migration). Native Material, Color and lights export; custom PBR fields and Studio visual nodes are explicitly omitted from RBXLX. No custom shader code or external URL ingestion. AI deletion/publish restrictions remain.
+
+## v0.3 — Poly Haven material library
+Live CC0 catalog search, validated asset IDs, map manifest selection, bulk apply_texture and reset_material. No credentials required. TRblox renders map references; native export still omits browser-only properties. Powered by Poly Haven (https://polyhaven.com/our-api). Requests use TRblox User-Agent and bounded in-process caching.

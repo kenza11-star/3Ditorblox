@@ -1,8 +1,8 @@
 # Frontend integration
 
-All studio operations are POST https://YOUR-BACKEND.vercel.app/api/studio with Content-Type: application/json and Authorization: Bearer <Supabase user access token>. GET on same route is an unauthenticated reachability check. No frontend deployment URL is required.
+All studio operations are POST https://YOUR-BACKEND.vercel.app/api/studio with Content-Type: application/json and Authorization: Bearer <STUDIO_AUTH_TOKEN>. GET on same route is an unauthenticated reachability check. No frontend deployment URL is required.
 
-Body: {"action":"list_projects","args":{}}. Success: {"ok":true,"data":...}. Error: {"ok":false,"error":{"code":"...","message":"..."}}. HTTP 401 expired/invalid user, 403 unauthorized member or operation, 404 missing entity, 409 conflict or missing place config, 413 size limit, 502 upstream unavailable.
+Body: {"action":"list_projects","args":{}}. Success: {"ok":true,"data":...}. Error: {"ok":false,"error":{"code":"...","message":"..."}}. HTTP 401 missing/invalid token, 403 unauthorized operation, 404 missing entity, 409 conflict or missing place config, 413 size limit, 502 upstream unavailable.
 
 ## Actions
 - capabilities {} -> supported classes, keys, coordinate convention, role.
@@ -30,10 +30,9 @@ Example (replace UUIDs and revision with actual values):
 ```
 Operation types: create {type,className,parentId,id?,name?,properties?}; update {type,id,parentId?,name?,properties?}; duplicate {type,id,parentId?}; delete {type,id,confirm:true}. Deletion recursively removes subtree, only human frontend. Client-generated UUIDs can be used to reference parents created earlier in same batch. Max 500 operations, 3000 instances, 2.5 MB scene. Each successful batch increments revision once. On 409 fetch latest and let user resolve conflicts; don't blindly retry. Script/LocalScript created disabled by default; set Disabled false deliberately after reviewing source. No server-side execution.
 
-## Realtime
-Use Supabase client with public URL/key and the signed-in user's session. Subscribe to postgres_changes on public.studio_projects filtered by project ID. On notification, refresh via get_project or use the new row if valid. Treat revisions monotonically; reconcile pending local edits, re-fetch on reconnect, and optionally poll every few seconds if Realtime is unavailable. Realtime message sizes may limit large scenes. Do not write directly to tables; RLS blocks client writes.
-
-See client/studio.ts for typed request helper. It requires a fresh user token from Supabase Auth; never send the MCP token to the browser.
+## Authentication and synchronization
+No account or Supabase Auth is required. Provide a private runtime token input and pass its value to client/studio.ts through getAccessToken. Keep it in memory, not source code, browser persistence or public build variables. Do not expose the Roblox key, Supabase service-role key or MCP token to the browser. The studio token allows confirmed publishing, so do not distribute it to untrusted users.
+Poll list_projects every 3–5 seconds while the editor is visible, compare revision and fetch get_project when the active project's revision changes. Pause polling when hidden; refresh on resume and after a successful mutation. Reconcile pending local changes and handle 409 rather than blindly retrying. For projects outside the first 100 returned by list_projects, poll get_project directly. Direct Supabase Realtime subscriptions are disabled for this accountless mode; never use the service-role key in the browser to enable them.
 
 ## Publish
 Keep the publish button unavailable until IDs are configured. Display actual place information, project revision, and confirmation prompt. Do not display success on timeout or non-2xx. User must independently inspect the saved/published place in Roblox Creator Dashboard. API uploads replace place contents, not merge them.

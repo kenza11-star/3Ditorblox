@@ -52,7 +52,5 @@ do $$ begin
 end $$;
 commit;
 
--- After creating/inviting your user in Authentication > Users, substitute its UUID:
--- insert into public.studio_members(user_id,role) values ('YOUR-AUTH-USER-UUID','owner');
--- Invite the frontend developer separately, then use their UUID and role 'editor'.
--- Disable public signups in Auth settings for this private workspace.
+-- Token-only mode: no Auth users or member rows are needed.
+-- Retain these tables and RLS policies for compatibility; backend uses server-only credentials.

@@ -44,3 +44,5 @@ MCP animation_catalog, set_timeline and expand_map. StudioSequence tracks suppor
 
 ## V1.0 foundation
 New advanced_catalog, audit_scene, generate_world, box_boolean, extrude_polygon, build_rig tools. Native GUI, Beam/Trail, Motor6D/AnimationController/Animator, Sound rolloff fields. StudioGeometry is bounded editable preview geometry with optional approved Roblox SpecialMesh ID. StudioLogic supports opt-in Start/Touch server rules for door, checkpoint, attributes and sound. This is not full mesh CSG, native voxel terrain, official R15 avatar, animation upload or native browser engine. Native place acceptance unverified. Existing scenes and limits unchanged.
+
+Approved animation IDs can be bound to articulated models; build_rig creates a disabled PlayAnimation logic rule, which may be explicitly enabled. The generated script uses Animator:LoadAnimation with error handling. The asset's rig/joint compatibility and permission must be tested in Roblox. No automatic animation uploads.

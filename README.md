@@ -61,3 +61,6 @@ Eight additional editable base meshes (grid plane, hex prism, frustum, rounded s
 
 ## V3.3 Named model interchange
 list_scene_models reads synced model names, source format, geometry IDs and animation names. Editable StudioGeometry is readable/sculptable by MCP; full StudioAsset binaries remain local. SourceFormat/SourceName/AnimationNames are optional editor-only metadata. No new SQL or credentials.
+
+## V4 topology foundation
+Indexed triangle inspection, move selected vertices/edges/faces, split a shared edge, extrude/inset one triangle, merge/weld, flip/delete faces, bounded ordered modifier evaluation (subdivision, smoothing, reflection, weld, solidify). All writes use existing revision validation. No schema or token change. Not quad modeling, voxel remesh, general CSG or a full Blender modifier engine.

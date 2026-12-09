@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import handler from '../api/mcp.js';
+test('MCP initialize and tools/list with stateless HTTP',async()=>{
+ process.env.MCP_AUTH_TOKEN='b'.repeat(64);
+ const server=createServer(handler);await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const url='http://127.0.0.1:'+server.address().port;
+ const headers={authorization:'Bearer '+process.env.MCP_AUTH_TOKEN,'content-type':'application/json',accept:'application/json, text/event-stream'};
+ try{
+  const req=(method,params,id=1)=>fetch(url,{method:'POST',headers,body:JSON.stringify({jsonrpc:'2.0',id,method,params})});
+  const r=await req('initialize',{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'test',version:'1'}});assert.equal(r.status,200);assert.ok((await r.json()).result.serverInfo);
+  const t=await req('tools/list',{});assert.equal(t.status,200);const result=await t.json();assert.ok(result.result.tools.some(x=>x.name==='create_instance'));assert.ok(!result.result.tools.some(x=>x.name==='publish_place'));
+  const bad=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:'{}'});assert.equal(bad.status,401);
+ }finally{await new Promise(resolve=>server.close(resolve));delete process.env.MCP_AUTH_TOKEN;}
+});

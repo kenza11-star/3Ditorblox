@@ -1,1 +1,31 @@
-# 3Ditorblox
+# 3Ditorblox backend v0.1
+
+Backend only. One Vercel project, two routes: /api/studio (human frontend) and /api/mcp (AI). A private shared studio workspace; not a public multi-tenant service. No frontend URL is required. Node.js 22, Supabase PostgREST/Auth, official MCP SDK, Roblox Open Cloud.
+
+## Deploy
+1. Import this repository into Vercel. Framework preset Other, repository root as root directory, Node.js 22. No separate frontend or build command is required for the two JavaScript functions.
+2. In your dedicated Supabase project, run sql/setup.sql in SQL Editor. In Authentication > Users, invite yourself; copy your user UUID. In SQL Editor insert a member using the example at the end of the SQL file. Invite your collaborator separately with role editor. Do not give them the service-role key. Disable public signups.
+3. Set variables from .env.example in Vercel project Settings > Environment Variables. Keep secrets server-side. SUPABASE_ANON_KEY accepts the legacy anon key or new publishable key; SUPABASE_SERVICE_ROLE_KEY accepts legacy service_role or new secret key. MCP_AUTH_TOKEN must be at least 32 characters; use a random 64-character hex token. Leave Roblox IDs absent until a place exists. STUDIO_ALLOWED_ORIGINS is optional; authentication still required for all project operations.
+4. Deploy. GET /api/studio should return status reachable. This does not verify Supabase or Roblox. Sign in as a member and call capabilities and create_project to verify database.
+5. In Creator Dashboard, create a private test experience and obtain Universe ID and Place ID. Set both ENV variables, redeploy, and call roblox_place as owner. Use a key scoped to this test experience; revoke the overly broad key after replacing it.
+6. Build a test map, export RBXLX, inspect it, make a backup of the target place, and publish first with mode Saved. Use Published only after verifying the saved version. Never publish automatically.
+
+## Authentication
+Frontend signs in using Supabase Auth (Project URL and publishable/anon key; these are public client configuration, never service role). Send Supabase access token as Authorization: Bearer <access token>. Membership is checked server-side every request. Roles owner/editor/viewer. All members share this workspace. MCP uses a separate fixed random bearer token and has editor capabilities only; no publishing, deletion or restore. Rotate token if exposed. No secrets in URL/query strings. Restrict browser origins after frontend deployment if desired. Native MCP clients generally send no Origin. MCP clients that require OAuth or do not accept custom bearer headers are not directly supported.
+
+## Status and limitations
+Implemented: persistent scenes, revision-based conflict detection, batched instance operations, Luau source editing, snapshot history, RBXLX subset export, owner-confirmed Roblox v1 publishing, realtime read subscription via Supabase, private MCP tools. Supported classes listed by capabilities. No native terrain, full GUI or MeshPart serialization, runtime physics/playtest, live Studio editing, Roblox asset upload, public multi-tenant isolation, distributed rate limiting or OAuth discovery. Assets can be referenced by rbxassetid in supported properties (Sound, Decal, SpecialMesh). The serializer is a limited implementation and has not been verified inside Roblox. New Roblox experiences and Place IDs must be obtained via Roblox; a key alone cannot publish to a nonexistent place. Deployment and database/Roblox live calls require your configuration. Do not use for public production before security and engine testing. Vercel Hobby is subject to its noncommercial terms and resource limits.
+
+## Tests
+npm install
+npm run check
+npm test
+
+GitHub Actions runs these on pushes. A lockfile must be generated and committed after successful dependency installation. See FRONTEND_INTEGRATION.md and MCP_SETUP.md.
+
+## References
+- https://create.roblox.com/docs/cloud/reference/domains/apis
+- https://create.roblox.com/docs/cloud/guides/usage-place-publishing
+- https://github.com/modelcontextprotocol/typescript-sdk
+- https://supabase.com/docs/guides/database/postgres/row-level-security
+- https://vercel.com/docs/functions

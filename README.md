@@ -52,3 +52,6 @@ No fal or OpenAI provider integration or keys. Legacy paid routes reject before 
 
 ## V3 general 3D workspace
 Shared editable primitive/prop meshes, 25 additional PBR presets, mesh vertex/mirror/smooth/subdivide tools and real committed AI build stages. Use apply_build_stage once per phase (1–50 operations); no artificial waiting or invented progress. StudioBuildStage metadata is browser-only and omitted from Roblox export. No migration or new API keys. General mesh export to Roblox still requires approved asset IDs; not full Blender topology/rigging.
+
+## V3.1 Clay modeling foundation
+12 additional editable starter meshes; four neutral, segmented mannequin recipes; nine bounded deformation tools (localized smooth-falloff brushes and global shape operations). No extra API keys or schema migration. Mesh coordinates stay normalized; no voxel remeshing, topology fusion, anatomical reconstruction or automatic rigging. Use StudioGeometry and adjust parent transforms for proportions.

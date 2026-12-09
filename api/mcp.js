@@ -4,9 +4,10 @@ import {z} from 'zod';
 import {cors,jsonBody,errorResponse,fail,HttpError} from '../lib/http.js';
 import {mcpActor} from '../lib/db.js';
 import {dispatch} from '../lib/operations.js';
+import {MATERIAL_LIBRARY,PART_EXT,ENV_EXT,EMITTER_EXT,BUILD_GUIDE} from '../lib/visual-contract.js';
 const id=z.string().uuid(),rev=z.number().int().nonnegative(),props=z.record(z.unknown());
 function serverFor(actor){
- const server=new McpServer({name:'3ditorblox',version:'0.1.0'});
+ const server=new McpServer({name:'3ditorblox',version:'0.2.0'});
  function tool(name,description,schema,run){
    server.registerTool(name,{description,inputSchema:schema},async args=>{
      try{const data=await run(args);return {content:[{type:'text',text:JSON.stringify(data)}]};}
@@ -15,6 +16,9 @@ function serverFor(actor){
  }
  const add=(name,description,schema)=>tool(name,description,schema,args=>dispatch(name,args,actor));
  add('capabilities','List supported classes, properties, limits and coordinates.',{});
+ tool('material_catalog','Read material presets, PBR parameter ranges, environment and particle settings. Studio visual extensions are rendered in TRblox, not native Roblox export.',{},async()=>({presets:MATERIAL_LIBRARY,partProperties:PART_EXT,environment:ENV_EXT,emitter:EMITTER_EXT}));
+ tool('build_guide','Read player dimensions, collision size, studs, recommended doors/rooms/roads and playtest guidance before designing maps.',{},async()=>BUILD_GUIDE);
+ tool('apply_material','Apply a PBR material preset to up to 500 existing parts, with optional supported property overrides. Native material and color export; PBR overrides are TRblox only.',{projectId:id,expectedRevision:rev,instanceIds:z.array(id).min(1).max(500),preset:z.enum(Object.keys(MATERIAL_LIBRARY)),overrides:props.optional()},({projectId,expectedRevision,instanceIds,preset,overrides})=>{if(overrides&&Object.keys(overrides).some(k=>!Object.hasOwn(PART_EXT,k)&&!['Color','Material','Transparency','Reflectance'].includes(k)))fail(400,'Only material properties may be overridden');return dispatch('apply_scene_operations',{projectId,expectedRevision,operations:[...new Set(instanceIds)].map(id=>({type:'update',id,properties:{...MATERIAL_LIBRARY[preset],...overrides}}))},actor);});
  add('list_projects','List projects in the private studio workspace.',{});
  add('create_project','Create an empty scene with standard Roblox service roots.',{name:z.string().min(1).max(100)});
  add('get_project','Read complete scene including properties and revision.',{projectId:id});

@@ -29,3 +29,6 @@ GitHub Actions runs these on pushes. A lockfile must be generated and committed 
 - https://github.com/modelcontextprotocol/typescript-sdk
 - https://supabase.com/docs/guides/database/postgres/row-level-security
 - https://vercel.com/docs/functions
+
+## Visual extension contract v0.2
+Call MCP `material_catalog` and `build_guide` before building; `apply_material` supports bulk application with bounded overrides. Create `StudioEnvironment` under Lighting and `StudioEmitter` under a Part or Attachment using existing revision-checked operations. Properties persist in scene JSON (no SQL migration). Native Material, Color and lights export; custom PBR fields and Studio visual nodes are explicitly omitted from RBXLX. No custom shader code or external URL ingestion. AI deletion/publish restrictions remain.

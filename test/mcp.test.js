@@ -10,7 +10,7 @@ test('MCP initialize and tools/list with stateless HTTP',async()=>{
  try{
   const req=(method,params,id=1)=>fetch(url,{method:'POST',headers,body:JSON.stringify({jsonrpc:'2.0',id,method,params})});
   const r=await req('initialize',{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'test',version:'1'}});assert.equal(r.status,200);assert.ok((await r.json()).result.serverInfo);
-  const t=await req('tools/list',{});assert.equal(t.status,200);const result=await t.json();assert.ok(result.result.tools.some(x=>x.name==='create_instance'));assert.ok(!result.result.tools.some(x=>x.name==='publish_place'));
+  const t=await req('tools/list',{});assert.equal(t.status,200);const result=await t.json();assert.ok(result.result.tools.some(x=>x.name==='create_instance'));for(const name of ['material_catalog','build_guide','apply_material'])assert.ok(result.result.tools.some(x=>x.name===name));assert.ok(!result.result.tools.some(x=>x.name==='publish_place'));
   const bad=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:'{}'});assert.equal(bad.status,401);
  }finally{await new Promise(resolve=>server.close(resolve));delete process.env.MCP_AUTH_TOKEN;}
 });

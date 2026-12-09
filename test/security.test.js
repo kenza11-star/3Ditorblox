@@ -20,3 +20,5 @@ test('studio requires its own token and rejects MCP token',()=>{
   assert.throws(()=>mcpActor({headers:{authorization:'Bearer '+'m'.repeat(64)}}));
  }finally{delete process.env.STUDIO_AUTH_TOKEN;delete process.env.MCP_AUTH_TOKEN;}
 });
+
+test('MCP custom header is authenticated, never grants human access, and rejects ambiguity',()=>{const m='m'.repeat(64),s='s'.repeat(64);process.env.MCP_AUTH_TOKEN=m;process.env.STUDIO_AUTH_TOKEN=s;try{const actor=mcpActor({headers:{'x-api-key':m}});assert.equal(actor.role,'editor');assert.throws(()=>owner(actor));for(const headers of [{'x-api-key':s},{'x-api-key':'wrong'},{'x-api-key':[m,m]},{'x-api-key':m+','+m},{'x-api-key':'Bearer '+m},{'x-api-key':m,authorization:'Bearer '+s},{'x-api-key':m,authorization:'Basic abc'}])assert.throws(()=>mcpActor({headers}));assert.equal(mcpActor({headers:{'x-api-key':m,authorization:'Bearer '+m}}).role,'editor');assert.throws(()=>human({headers:{'x-api-key':s}}));}finally{delete process.env.MCP_AUTH_TOKEN;delete process.env.STUDIO_AUTH_TOKEN;}});

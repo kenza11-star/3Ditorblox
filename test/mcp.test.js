@@ -11,6 +11,9 @@ test('MCP initialize and tools/list with stateless HTTP',async()=>{
   const req=(method,params,id=1)=>fetch(url,{method:'POST',headers,body:JSON.stringify({jsonrpc:'2.0',id,method,params})});
   const r=await req('initialize',{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'test',version:'1'}});assert.equal(r.status,200);assert.ok((await r.json()).result.serverInfo);
   const t=await req('tools/list',{});assert.equal(t.status,200);const result=await t.json();assert.ok(result.result.tools.some(x=>x.name==='create_instance'));for(const name of ['material_catalog','build_guide','apply_material','search_materials','apply_texture','reset_material'])assert.ok(result.result.tools.some(x=>x.name===name));assert.ok(!result.result.tools.some(x=>x.name==='publish_place'));
+  const apiKeyHeaders={'x-api-key':process.env.MCP_AUTH_TOKEN,'content-type':'application/json',accept:'application/json, text/event-stream'};
+  for(const [method,params] of [['initialize',{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'header-test',version:'1'}}],['tools/list',{}]]){const a=await fetch(url,{method:'POST',headers:apiKeyHeaders,body:JSON.stringify({jsonrpc:'2.0',id:2,method,params})});assert.equal(a.status,200);assert.ok((await a.json()).result);}
+  const wrong=await fetch(url,{method:'POST',headers:{...apiKeyHeaders,'x-api-key':'wrong'},body:'{}'});assert.equal(wrong.status,401);
   const bad=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:'{}'});assert.equal(bad.status,401);
  }finally{await new Promise(resolve=>server.close(resolve));delete process.env.MCP_AUTH_TOKEN;}
 });

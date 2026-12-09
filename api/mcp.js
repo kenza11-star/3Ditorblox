@@ -8,7 +8,7 @@ import {MATERIAL_LIBRARY,PART_EXT,ENV_EXT,EMITTER_EXT,BUILD_GUIDE,extDefaults} f
 import {searchMaterials,materialManifest} from '../lib/polyhaven.js';
 const id=z.string().uuid(),rev=z.number().int().nonnegative(),props=z.record(z.unknown());
 function serverFor(actor){
- const server=new McpServer({name:'3ditorblox',version:'0.3.0'});
+ const server=new McpServer({name:'3ditorblox',version:'0.3.1'});
  function tool(name,description,schema,run){
    server.registerTool(name,{description,inputSchema:schema},async args=>{
      try{const data=await run(args);return {content:[{type:'text',text:JSON.stringify(data)}]};}

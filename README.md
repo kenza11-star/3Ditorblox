@@ -58,3 +58,6 @@ Shared editable primitive/prop meshes, 25 additional PBR presets, mesh vertex/mi
 
 ## V3.2 Expanded starter library
 Eight additional editable base meshes (grid plane, hex prism, frustum, rounded slab, eye, finger, limb and ear), and localized inflate/pinch operations. Shared frontend/MCP catalog, no additional paid services, migration or existing scene changes. Inflate is radial, not full Blender normal-based sculpt; coordinates remain bounded.
+
+## V3.3 Named model interchange
+list_scene_models reads synced model names, source format, geometry IDs and animation names. Editable StudioGeometry is readable/sculptable by MCP; full StudioAsset binaries remain local. SourceFormat/SourceName/AnimationNames are optional editor-only metadata. No new SQL or credentials.

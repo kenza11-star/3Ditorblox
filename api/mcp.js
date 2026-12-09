@@ -12,7 +12,7 @@ import {PRIMITIVES,ASSETS,meshOperations,assetOperations,editMesh,stageOperation
 import {CHANNELS,EASINGS,mapTiles} from '../lib/timeline.js';
 const id=z.string().uuid(),rev=z.number().int().nonnegative(),props=z.record(z.unknown());
 function serverFor(actor){
- const server=new McpServer({name:'3ditorblox',version:'3.2.0'});
+ const server=new McpServer({name:'3ditorblox',version:'3.3.0'});
  function tool(name,description,schema,run){
    server.registerTool(name,{description,inputSchema:schema},async args=>{
      try{const data=await run(args);return {content:[{type:'text',text:JSON.stringify(data)}]};}
@@ -52,6 +52,7 @@ function serverFor(actor){
  add('list_projects','List projects in the private studio workspace.',{});
  add('create_project','Create an empty scene with standard Roblox service roots.',{name:z.string().min(1).max(100)});
  add('get_project','Read complete scene including properties and revision.',{projectId:id});
+ add('list_scene_models','Find named imported or procedural meshes by model name, source filename or format. Editable mesh IDs can be sculpted. Full model files are local to browser, only transforms and animation metadata are synced.',{projectId:id,query:z.string().max(100).optional()});
  add('get_scene_tree','Read lightweight instance hierarchy.',{projectId:id});
  add('get_instance','Read a single instance.',{projectId:id,instanceId:id});
  const op=z.object({type:z.enum(['create','update','duplicate']),id:id.optional(),className:z.string().optional(),name:z.string().optional(),parentId:id.optional(),properties:props.optional()});

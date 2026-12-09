@@ -67,3 +67,6 @@ Indexed triangle inspection, move selected vertices/edges/faces, split a shared 
 
 ## V5–V8 foundation
 Shared humanoid rig recipe and skin weights, persisted UV projection controls, bounded static cloth baking, mesh audit and dry-run/atomic mesh workflow. No new credentials or migration. Browser-side GLB rig construction remains local. Full Blender features (retargeting, general IK, shader graphs, dynamic cloth collisions, etc.) are not claimed.
+
+## V8.1 Code Studio
+Editor-only StudioCode stores JavaScript function bodies, with MCP catalog/list/create/update tools. Scripts are never executed server-side, never exported as Roblox scripts, and cannot run automatically on remote updates. Explicit browser execution produces GLB data in an isolated worker. No schema migration or new credentials.

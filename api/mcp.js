@@ -10,7 +10,7 @@ import {ADVANCED,AUDIO_FIELDS,ADVANCED_LIMITS,generateWorld,boxBoolean,extrudePo
 import {CHANNELS,EASINGS,mapTiles} from '../lib/timeline.js';
 const id=z.string().uuid(),rev=z.number().int().nonnegative(),props=z.record(z.unknown());
 function serverFor(actor){
- const server=new McpServer({name:'3ditorblox',version:'1.0.0'});
+ const server=new McpServer({name:'3ditorblox',version:'2.0.0'});
  function tool(name,description,schema,run){
    server.registerTool(name,{description,inputSchema:schema},async args=>{
      try{const data=await run(args);return {content:[{type:'text',text:JSON.stringify(data)}]};}
@@ -18,6 +18,9 @@ function serverFor(actor){
    });
  }
  const add=(name,description,schema)=>tool(name,description,schema,args=>dispatch(name,args,actor));
+ add('generation_catalog','Read configured 3D providers, formats and constraints. Paid generation requires the human owner in TRblox.',{});
+ add('prepare_3d_generation','Create a free 3D generation draft. Return the JSON to the owner for review in AI 3D panel. Does not submit or upload.',{mode:z.enum(['text','image']),kind:z.enum(['humanoid','prop']).default('humanoid'),quality:z.enum(['draft','game','detail']).default('game'),prompt:z.string().max(600).optional(),rig:z.boolean().optional(),animation:z.boolean().optional()});
+ add('get_generation_job','Read an existing approved generation using the receipt explicitly shared by the owner. Does not submit or charge.',{receipt:z.string().max(6000)});
  add('capabilities','List supported classes, properties, limits and coordinates.',{});
  tool('material_catalog','Read material presets, PBR parameter ranges, environment and particle settings. Studio visual extensions are rendered in TRblox, not native Roblox export.',{},async()=>({presets:MATERIAL_LIBRARY,partProperties:PART_EXT,environment:ENV_EXT,emitter:EMITTER_EXT}));
  tool('build_guide','Read player dimensions, collision size, studs, recommended doors/rooms/roads and playtest guidance before designing maps.',{},async()=>BUILD_GUIDE);

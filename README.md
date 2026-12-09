@@ -64,3 +64,6 @@ list_scene_models reads synced model names, source format, geometry IDs and anim
 
 ## V4 topology foundation
 Indexed triangle inspection, move selected vertices/edges/faces, split a shared edge, extrude/inset one triangle, merge/weld, flip/delete faces, bounded ordered modifier evaluation (subdivision, smoothing, reflection, weld, solidify). All writes use existing revision validation. No schema or token change. Not quad modeling, voxel remesh, general CSG or a full Blender modifier engine.
+
+## V5–V8 foundation
+Shared humanoid rig recipe and skin weights, persisted UV projection controls, bounded static cloth baking, mesh audit and dry-run/atomic mesh workflow. No new credentials or migration. Browser-side GLB rig construction remains local. Full Blender features (retargeting, general IK, shader graphs, dynamic cloth collisions, etc.) are not claimed.

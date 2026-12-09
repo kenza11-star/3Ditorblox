@@ -10,10 +10,11 @@ import {ADVANCED,AUDIO_FIELDS,ADVANCED_LIMITS,generateWorld,boxBoolean,extrudePo
 import {BASE_MESHES,MANNEQUINS,DEFORMS,baseOperations,mannequinOperations,deformMesh} from '../lib/clay-studio.js';
 import {PRIMITIVES,ASSETS,meshOperations,assetOperations,editMesh,stageOperations} from '../lib/mesh-studio.js';
 import {TOPOLOGY_OPS,MODIFIERS,topology,meshEdit,evaluateModifiers} from '../lib/topology.js';
+import {UV_MODES,humanoidRig,meshAudit,runMeshWorkflow} from '../lib/studio-pro.js';
 import {CHANNELS,EASINGS,mapTiles} from '../lib/timeline.js';
 const id=z.string().uuid(),rev=z.number().int().nonnegative(),props=z.record(z.unknown());
 function serverFor(actor){
- const server=new McpServer({name:'3ditorblox',version:'4.0.0'});
+ const server=new McpServer({name:'3ditorblox',version:'8.0.0'});
  function tool(name,description,schema,run){
    server.registerTool(name,{description,inputSchema:schema},async args=>{
      try{const data=await run(args);return {content:[{type:'text',text:JSON.stringify(data)}]};}
@@ -56,6 +57,9 @@ function serverFor(actor){
  add('list_projects','List projects in the private studio workspace.',{});
  add('create_project','Create an empty scene with standard Roblox service roots.',{name:z.string().min(1).max(100)});
  add('get_project','Read complete scene including properties and revision.',{projectId:id});
+ tool('humanoid_rig_recipe','Read 17-bone A/T pose template for browser Auto Rig. This does not access or generate local asset binaries.',{pose:z.enum(['A','T']).default('A')},async({pose})=>({pose,bones:humanoidRig(pose),binding:'Use Character / Rig > Auto rig selected editable meshes; nearest-segment four-bone weights; manual review required'}));
+ tool('audit_mesh','Audit editable mesh geometry (boundary, non-manifold edges, unused and degenerate vertices/faces).',{projectId:id,geometryId:id},async({projectId,geometryId})=>{const x=await dispatch('get_instance',{projectId,instanceId:geometryId},actor);if(x.instance.className!=='StudioGeometry')fail(400,'Choose StudioGeometry');try{return {...meshAudit(x.instance.properties),revision:x.revision};}catch(e){fail(400,e.message);}});
+ tool('mesh_workflow','Dry-run or commit 1–8 ordered topology, modifier, sculpt, UV or cloth steps against one editable mesh; use dryRun first, exact expectedRevision on commit. No arbitrary code, object deletion or publishing.',{projectId:id,geometryId:id,expectedRevision:rev,dryRun:z.boolean().default(true),steps:z.array(z.object({kind:z.enum(['topology','modifier','sculpt','uv','cloth']),args:z.record(z.unknown())})).min(1).max(8)},async({projectId,geometryId,expectedRevision,dryRun,steps})=>{const x=await dispatch('get_instance',{projectId,instanceId:geometryId},actor);if(x.instance.className!=='StudioGeometry')fail(400,'Choose StudioGeometry');if(x.revision!==expectedRevision)fail(409,'Revision changed','REVISION_CONFLICT');let result;try{result=runMeshWorkflow(x.instance.properties,steps);}catch(e){fail(400,e.message);}if(dryRun)return {dryRun:true,revision:x.revision,report:result.report};const saved=await dispatch('apply_scene_operations',{projectId,expectedRevision,operations:[{type:'update',id:geometryId,properties:result.properties}]},actor);return {...saved,report:result.report};});
  add('list_scene_models','Find named imported or procedural meshes by model name, source filename or format. Editable mesh IDs can be sculpted. Full model files are local to browser, only transforms and animation metadata are synced.',{projectId:id,query:z.string().max(100).optional()});
  add('get_scene_tree','Read lightweight instance hierarchy.',{projectId:id});
  add('get_instance','Read a single instance.',{projectId:id,instanceId:id});

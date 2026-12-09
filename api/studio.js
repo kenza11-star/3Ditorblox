@@ -4,7 +4,7 @@ import {dispatch} from '../lib/operations.js';
 export default async function handler(req,res){
  try{
   if(cors(req,res))return;
-  if(req.method==='GET')return send(res,200,{ok:true,service:'3Ditorblox',version:'2.1.0',status:'reachable'});
+  if(req.method==='GET')return send(res,200,{ok:true,service:'3Ditorblox',version:'3.0.0',status:'reachable'});
   if(req.method!=='POST'){res.setHeader('Allow','GET, POST, OPTIONS');fail(405,'Method not allowed');}
   const actor=await human(req);
   const body=await jsonBody(req);

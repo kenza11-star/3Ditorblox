@@ -49,3 +49,6 @@ Approved animation IDs can be bound to articulated models; build_rig creates a d
 
 ## V2.1 free AI 3D
 No fal or OpenAI provider integration or keys. Legacy paid routes reject before network access. MCP generation_catalog and prepare_character_recipe return validated local procedural parameters; AI can use existing geometry and rig tools for direct scene authoring. Local GLB import retains hierarchy/materials/animations. The procedural character builder is stylized, not neural image reconstruction or a certified R15 avatar. Original GLB import into Roblox Studio remains manual. No SQL changes or map migration.
+
+## V3 general 3D workspace
+Shared editable primitive/prop meshes, 25 additional PBR presets, mesh vertex/mirror/smooth/subdivide tools and real committed AI build stages. Use apply_build_stage once per phase (1–50 operations); no artificial waiting or invented progress. StudioBuildStage metadata is browser-only and omitted from Roblox export. No migration or new API keys. General mesh export to Roblox still requires approved asset IDs; not full Blender topology/rigging.

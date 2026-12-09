@@ -55,3 +55,6 @@ Shared editable primitive/prop meshes, 25 additional PBR presets, mesh vertex/mi
 
 ## V3.1 Clay modeling foundation
 12 additional editable starter meshes; four neutral, segmented mannequin recipes; nine bounded deformation tools (localized smooth-falloff brushes and global shape operations). No extra API keys or schema migration. Mesh coordinates stay normalized; no voxel remeshing, topology fusion, anatomical reconstruction or automatic rigging. Use StudioGeometry and adjust parent transforms for proportions.
+
+## V3.2 Expanded starter library
+Eight additional editable base meshes (grid plane, hex prism, frustum, rounded slab, eye, finger, limb and ear), and localized inflate/pinch operations. Shared frontend/MCP catalog, no additional paid services, migration or existing scene changes. Inflate is radial, not full Blender normal-based sculpt; coordinates remain bounded.

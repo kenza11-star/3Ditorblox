@@ -21,7 +21,7 @@ import {CHANNELS,EASINGS,mapTiles} from '../lib/timeline.js';
 const id=z.string().uuid(),rev=z.number().int().nonnegative(),props=z.record(z.unknown());
 // Explicit allowlist: unclassified or mixed-behavior tools are never advertised as read-only.
 const READ_ONLY_TOOLS=new Set([
- 'generation_catalog','prepare_character_recipe','character_controls_catalog','avatar_playtest_catalog','audit_world_geometry','capabilities','material_catalog','build_guide','search_materials','search_polyhaven','animation_catalog','advanced_catalog','audit_scene','environment_catalog','clay_catalog','mesh_catalog','inspect_topology','list_projects','get_project','humanoid_rig_recipe','audit_mesh','code_studio_catalog','list_code_scripts','list_scene_models','get_scene_tree','get_instance','native_export_report','validate_project','list_versions','export_place'
+ 'generation_catalog','prepare_character_recipe','character_controls_catalog','avatar_playtest_catalog','audit_world_geometry','capabilities','material_catalog','build_guide','search_materials','search_polyhaven','animation_catalog','advanced_catalog','audit_scene','environment_catalog','clay_catalog','mesh_catalog','inspect_topology','list_projects','get_project','humanoid_rig_recipe','audit_mesh','code_studio_catalog','list_code_scripts','list_scene_models','get_scene_tree','get_instance','native_export_report','validate_project','list_versions','export_place','native_sync_status'
 ]);
 const EXTERNAL_TOOLS=new Set(['search_materials','search_polyhaven','apply_hdri','place_polyhaven_model','apply_texture']);
 const CREATE_ONLY_TOOLS=new Set(['create_project','create_snapshot']);
@@ -110,6 +110,7 @@ function serverFor(actor,oauthEnabled=false){
  add('create_snapshot','Save an immutable project snapshot.',{projectId:id,expectedRevision:rev,label:z.string().max(100).optional()});
  add('list_versions','List project snapshots.',{projectId:id});
  tool('export_place','Validate export and report size. Download the RBXLX through authenticated studio API to avoid huge AI responses.',{projectId:id},async args=>{const x=await dispatch('export_place',args,actor);return {filename:x.filename,revision:x.revision,bytes:Buffer.byteLength(x.xml),downloadAction:'export_place on /api/studio'};});
+ tool('native_sync_status','Read the cloud project revision and available RBXLX handoff metadata. Does not connect to, open or control a native runtime.',{projectId:id,knownRevision:rev.optional()},async args=>{const x=await dispatch('native_sync_pull',args,actor);const {xml,...meta}=x;return {...meta,downloadAction:'native_sync_pull on authenticated /api/studio',runtimeConnected:false};});
  return server;
 }
 export default async function handler(req,res){

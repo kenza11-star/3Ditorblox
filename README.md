@@ -101,3 +101,6 @@ OAuth is disabled unless MCP_OAUTH_ENABLED=true. Existing MCP_AUTH_TOKEN and STU
 
 ## V20 map package and private place
 Authenticated human editor may import a complete validated `trblox-map` v1 scene into a new project in one DB insert, preserving scene references and disabling imported script execution and native logic/timelines. `roblox_private_target` verifies configured universe visibility with Open Cloud Get Universe and place identity. `publish_private_place` requires owner confirmation and revision, verifies PRIVATE again, and rejects missing native mesh IDs, preview-only actors/tracks, PBR fallbacks and missing spawn. It never activates or changes audience. Requires `universe:read`, place read/write and configured API key/IDs. Existing publish API is unchanged. Real Roblox acceptance, asset ownership and moderation remain unverified.
+
+## V21 native handoff
+Authenticated `native_sync_pull` on /api/studio accepts projectId and optional knownRevision; returns unchanged without XML if equal, or latest RBXLX, revision, exact byte count, SHA-256 and compatibility warnings. Future revisions return 409. MCP `native_sync_status` returns metadata only, never the full XML; its auth is unchanged. Read-only cloud-to-native handoff, not remote runtime or two-way synchronization. No schema migration or new environment variables.

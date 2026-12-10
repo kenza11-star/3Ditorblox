@@ -89,3 +89,6 @@ The MCP tools search_polyhaven, apply_hdri and place_polyhaven_model expose all 
 Detailed Fantasy generation supports 32–768 studs per region with real terrain relief, meandering water, a collidable bridge and spawn. Larger scenes require a different terrain workflow; no photographic backdrop is generated.
 
 `set_player_view` also records a revision-scoped POV request. An open editor with Follow MCP POV enabled can follow it while editing or playing. Requests already present when a project opens do not auto-start play.
+
+## V15 character controls
+`character_controls_catalog` lists bounded movement settings and supported abilities. `set_character_controls` persists a complete configuration per actor; `create_playable_character` accepts optional `controls`. Legacy actors retain default jump and sprint. Fire/Aura are fictional visuals, Dash is movement, Animation uses an existing clip. No arbitrary script execution or native Roblox ability export.

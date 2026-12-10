@@ -8,7 +8,7 @@ import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {StreamableHTTPServerTransport} from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import {z} from 'zod';
 import {cors,jsonBody,errorResponse,fail,HttpError} from '../lib/http.js';
-import {mcpActor} from '../lib/db.js';
+import {authenticateMcp,oauthConfig,challenge,SCOPE} from '../lib/mcp-oauth.js';
 import {dispatch} from '../lib/operations.js';
 import {MATERIAL_LIBRARY,PART_EXT,ENV_EXT,EMITTER_EXT,BUILD_GUIDE,extDefaults} from '../lib/visual-contract.js';
 import {searchMaterials,materialManifest,searchAssets,hdriManifest,modelManifest} from '../lib/polyhaven.js';
@@ -19,10 +19,11 @@ import {TOPOLOGY_OPS,MODIFIERS,topology,meshEdit,evaluateModifiers} from '../lib
 import {UV_MODES,humanoidRig,meshAudit,runMeshWorkflow} from '../lib/studio-pro.js';
 import {CHANNELS,EASINGS,mapTiles} from '../lib/timeline.js';
 const id=z.string().uuid(),rev=z.number().int().nonnegative(),props=z.record(z.unknown());
-function serverFor(actor){
+function serverFor(actor,oauthEnabled=false){
  const server=new McpServer({name:'3ditorblox',version:'11.0.0'});
  function tool(name,description,schema,run){
-   server.registerTool(name,{description,inputSchema:schema},async args=>{
+   server.registerTool(name,{description,inputSchema:schema,...(oauthEnabled?{_meta:{securitySchemes:[{type:'oauth2',scopes:[SCOPE]}]}}:{})},async args=>{
+     if(!actor)return {isError:true,content:[{type:'text',text:'Authentication required'}],_meta:{'mcp/www_authenticate':[challenge()]}};
      try{const data=await run(args);return {content:[{type:'text',text:JSON.stringify(data)}]};}
      catch(e){return {isError:true,content:[{type:'text',text:JSON.stringify({code:e instanceof HttpError?e.code:'INTERNAL_ERROR',message:e instanceof HttpError?e.message:'Unexpected server error'})}]};}
    });
@@ -106,13 +107,18 @@ export default async function handler(req,res){
  let server,transport;
  try{
   if(cors(req,res,true))return;
-  const actor=mcpActor(req);
-  if(req.method!=='POST'){res.setHeader('Allow','POST, OPTIONS');fail(405,'Stateless MCP accepts POST only');}
+  let actor=null,authError=null;const oauthEnabled=process.env.MCP_OAUTH_ENABLED==='true';
+  try{actor=await authenticateMcp(req);}catch(e){authError=e;}
+  const anonymous=oauthEnabled&&req.headers.authorization===undefined&&req.headers['x-api-key']===undefined&&authError instanceof HttpError&&authError.status===401;
+  if(!actor&&!anonymous)throw authError;
+  if(anonymous)oauthConfig();
+  if(req.method!=='POST'){if(!actor)throw authError;res.setHeader('Allow','POST, OPTIONS');fail(405,'Stateless MCP accepts POST only');}
   const body=await jsonBody(req);
-  server=serverFor(actor);
+  if(!actor&&!['initialize','notifications/initialized','ping','tools/list','tools/call'].includes(body.method))throw authError;
+  server=serverFor(actor,oauthEnabled);
   transport=new StreamableHTTPServerTransport({sessionIdGenerator:undefined,enableJsonResponse:true});
   res.on('close',()=>{void transport.close().catch(()=>{});void server.close().catch(()=>{});});
   await server.connect(transport);
   await transport.handleRequest(req,res,body);
- }catch(e){errorResponse(res,e);}
+ }catch(e){if(e instanceof HttpError&&process.env.MCP_OAUTH_ENABLED==='true'&&(e.status===401||e.code==='INSUFFICIENT_SCOPE')&&!res.headersSent){try{if(oauthConfig())res.setHeader('WWW-Authenticate',challenge(e.code==='INSUFFICIENT_SCOPE'?'insufficient_scope':'invalid_token'));}catch{/* Incomplete OAuth config never grants access. */}}errorResponse(res,e);}
 }

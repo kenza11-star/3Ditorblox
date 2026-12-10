@@ -95,3 +95,6 @@ Detailed Fantasy generation supports 32–768 studs per region with real terrain
 
 ## V16 imported avatar playtest
 `set_avatar_profile` saves local GLB ID, named locomotion clips and optional non-graphic arcade wave mode per actor. GLB binary remains in browser storage and must be imported on each device. Eight custom abilities supported. No arbitrary executable scripts or native Roblox export.
+
+## Optional MCP OAuth (current backend)
+OAuth is disabled unless MCP_OAUTH_ENABLED=true. Existing MCP_AUTH_TOKEN and STUDIO_AUTH_TOKEN are unchanged. Set MCP_OAUTH_ISSUER and MCP_OAUTH_JWKS_URL to verified HTTPS provider metadata, and MCP_OAUTH_OWNER_SUB to the authorized Auth0 user_id. The API audience is https://3ditorblox.vercel.app/api/mcp and required scope is trblox:edit. Never authorize arbitrary subjects or client credentials. Exposes RFC 9728 resource metadata at /.well-known/oauth-protected-resource/api/mcp and the root discovery path. Provider must support the resource parameter, PKCE and the registered client token endpoint auth method. OAuth requires provider setup and actual login verification. No secrets in source.

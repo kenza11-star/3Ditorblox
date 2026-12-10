@@ -70,3 +70,6 @@ Shared humanoid rig recipe and skin weights, persisted UV projection controls, b
 
 ## V8.1 Code Studio
 Editor-only StudioCode stores JavaScript function bodies, with MCP catalog/list/create/update tools. Scripts are never executed server-side, never exported as Roblox scripts, and cannot run automatically on remote updates. Explicit browser execution produces GLB data in an isolated worker. No schema migration or new credentials.
+
+## V10 natural world
+MCP generate_world defaults to Natural: connected editable terrain with sculpted trees, rocks and PBR surfaces; Fantasy and Alpine biomes added. City and explicit Blocks preserve legacy behavior. Human-owner-only delete_project requires exact ID and revision; published history blocks deletion. No MCP deletion tool. No URL or authentication change. Browser rendering requires the V10 frontend.

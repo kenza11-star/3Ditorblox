@@ -82,3 +82,6 @@ Detailed world generation is default for supported forest/city sizes; explicit B
 
 ## V12 Poly Haven
 The MCP tools search_polyhaven, apply_hdri and place_polyhaven_model expose all public catalog types and persistent provider references. Existing apply_texture maps remain supported. Preview uses bounded 1K/2K files and glTF dependencies; no bulk mirroring. Powered by Poly Haven · CC0. AmbientOcclusion and AORadius opt into browser SSAO; no automatic fog. Native Roblox export requires separate native assets.
+
+## V14 playable characters
+`create_playable_character` persists an editable procedural humanoid directly. `set_player_view` configures the next user-started local playtest. `audit_world_geometry` reports geometry and HDRI use. No authentication changes or native Roblox humanoid export.

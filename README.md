@@ -70,3 +70,15 @@ Shared humanoid rig recipe and skin weights, persisted UV projection controls, b
 
 ## V8.1 Code Studio
 Editor-only StudioCode stores JavaScript function bodies, with MCP catalog/list/create/update tools. Scripts are never executed server-side, never exported as Roblox scripts, and cannot run automatically on remote updates. Explicit browser execution produces GLB data in an isolated worker. No schema migration or new credentials.
+
+## V10 natural world
+MCP generate_world defaults to Natural: connected editable terrain with sculpted trees, rocks and PBR surfaces; Fantasy and Alpine biomes added. City and explicit Blocks preserve legacy behavior. Human-owner-only delete_project requires exact ID and revision; published history blocks deletion. No MCP deletion tool. No URL or authentication change. Browser rendering requires the V10 frontend.
+
+## V11 environment authoring
+Modular editable tree, grass, fern, flowers, rock, log, ruin, and building recipes; detailed Forest, River, City, Ruins and Meadow scene generators. MCP exposes environment_catalog, create_environment_asset, generate_environment. Bounded procedural geometry, no automatic fog, no external asset downloads, no photogrammetry or Unreal equivalence. Native export requires actual mesh asset IDs.
+
+### V11 dev.2
+Detailed world generation is default for supported forest/city sizes; explicit Blocks remains available. Foliage has double-sided surfaces with subtle shader wind, water has animated normal ripples in browser preview. These effects are not baked into native Roblox exports. No automatic smoke or fog.
+
+## V12 Poly Haven
+The MCP tools search_polyhaven, apply_hdri and place_polyhaven_model expose all public catalog types and persistent provider references. Existing apply_texture maps remain supported. Preview uses bounded 1K/2K files and glTF dependencies; no bulk mirroring. Powered by Poly Haven · CC0. AmbientOcclusion and AORadius opt into browser SSAO; no automatic fog. Native Roblox export requires separate native assets.

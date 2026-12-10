@@ -73,3 +73,6 @@ Editor-only StudioCode stores JavaScript function bodies, with MCP catalog/list/
 
 ## V10 natural world
 MCP generate_world defaults to Natural: connected editable terrain with sculpted trees, rocks and PBR surfaces; Fantasy and Alpine biomes added. City and explicit Blocks preserve legacy behavior. Human-owner-only delete_project requires exact ID and revision; published history blocks deletion. No MCP deletion tool. No URL or authentication change. Browser rendering requires the V10 frontend.
+
+## V11 environment authoring
+Modular editable tree, grass, fern, flowers, rock, log, ruin, and building recipes; detailed Forest, River, City, Ruins and Meadow scene generators. MCP exposes environment_catalog, create_environment_asset, generate_environment. Bounded procedural geometry, no automatic fog, no external asset downloads, no photogrammetry or Unreal equivalence. Native export requires actual mesh asset IDs.

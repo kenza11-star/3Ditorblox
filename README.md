@@ -85,3 +85,5 @@ The MCP tools search_polyhaven, apply_hdri and place_polyhaven_model expose all 
 
 ## V14 playable characters
 `create_playable_character` persists an editable procedural humanoid directly. `set_player_view` configures the next user-started local playtest. `audit_world_geometry` reports geometry and HDRI use. No authentication changes or native Roblox humanoid export.
+
+Detailed Fantasy generation supports 32–768 studs per region with real terrain relief, meandering water, a collidable bridge and spawn. Larger scenes require a different terrain workflow; no photographic backdrop is generated.

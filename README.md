@@ -92,3 +92,6 @@ Detailed Fantasy generation supports 32–768 studs per region with real terrain
 
 ## V15 character controls
 `character_controls_catalog` lists bounded movement settings and supported abilities. `set_character_controls` persists a complete configuration per actor; `create_playable_character` accepts optional `controls`. Legacy actors retain default jump and sprint. Fire/Aura are fictional visuals, Dash is movement, Animation uses an existing clip. No arbitrary script execution or native Roblox ability export.
+
+## V16 imported avatar playtest
+`set_avatar_profile` saves local GLB ID, named locomotion clips and optional non-graphic arcade wave mode per actor. GLB binary remains in browser storage and must be imported on each device. Eight custom abilities supported. No arbitrary executable scripts or native Roblox export.

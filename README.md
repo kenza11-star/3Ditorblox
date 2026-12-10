@@ -70,3 +70,17 @@ Shared humanoid rig recipe and skin weights, persisted UV projection controls, b
 
 ## V8.1 Code Studio
 Editor-only StudioCode stores JavaScript function bodies, with MCP catalog/list/create/update tools. Scripts are never executed server-side, never exported as Roblox scripts, and cannot run automatically on remote updates. Explicit browser execution produces GLB data in an isolated worker. No schema migration or new credentials.
+
+## Universal MCP OAuth (optional)
+
+The existing /api/mcp endpoint and MCP_AUTH_TOKEN Bearer / x-api-key authentication are unchanged. OAuth is additive and disabled by default. No token rotation, project migration or anonymous tool access. Only public MCP tool metadata is visible before OAuth login when enabled.
+
+Use an established OAuth 2.1 authorization server (for example Auth0) with S256 PKCE, CIMD or DCR, interactive user consent and RFC 8707 resource support. Configure its API identifier/audience as `https://3ditorblox.vercel.app/api/mcp`, RS256 or ES256 access-token signatures, and grant `trblox:edit` only to the studio owner's authorized account. Enable the resource-parameter compatibility profile and registration method as required by the provider. Do not use an ID token, client credentials grant or public no-auth mode. Follow the provider's actual discovery metadata; do not invent client credentials.
+
+Vercel environment variables (add without modifying any existing tokens):
+- MCP_OAUTH_ENABLED=true (enable only when the following values are ready)
+- MCP_OAUTH_ISSUER: exact authorization-server issuer from discovery
+- MCP_OAUTH_JWKS_URL: exact HTTPS JWKS URL from discovery (same origin)
+- MCP_OAUTH_OWNER_SUB: exact subject identifier for the one authorized user (not an email)
+
+Protected resource discovery: /.well-known/oauth-protected-resource/api/mcp. OAuth access tokens must have the exact MCP resource audience, required scope, valid signature and expiry, and owner's subject. OAuth grants MCP editor only; human-owner REST endpoints remain unchanged. Existing MCP_AUTH_TOKEN must remain configured. For ChatGPT select URL server, OAuth and provider-supported automatic registration; manual client ID/secret must be issued by the provider. Client plan and platform policies still apply. Test in preview with an appropriately configured OAuth provider before deploying. Existing static-token clients require no change. No real OAuth provider is provisioned by this patch; its setup and production end-to-end verification are required.

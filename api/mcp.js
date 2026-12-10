@@ -19,10 +19,19 @@ import {TOPOLOGY_OPS,MODIFIERS,topology,meshEdit,evaluateModifiers} from '../lib
 import {UV_MODES,humanoidRig,meshAudit,runMeshWorkflow} from '../lib/studio-pro.js';
 import {CHANNELS,EASINGS,mapTiles} from '../lib/timeline.js';
 const id=z.string().uuid(),rev=z.number().int().nonnegative(),props=z.record(z.unknown());
+// Explicit allowlist: unclassified or mixed-behavior tools are never advertised as read-only.
+const READ_ONLY_TOOLS=new Set([
+ 'generation_catalog','prepare_character_recipe','character_controls_catalog','avatar_playtest_catalog','audit_world_geometry','capabilities','material_catalog','build_guide','search_materials','search_polyhaven','animation_catalog','advanced_catalog','audit_scene','environment_catalog','clay_catalog','mesh_catalog','inspect_topology','list_projects','get_project','humanoid_rig_recipe','audit_mesh','code_studio_catalog','list_code_scripts','list_scene_models','get_scene_tree','get_instance','native_export_report','validate_project','list_versions','export_place'
+]);
+const EXTERNAL_TOOLS=new Set(['search_materials','search_polyhaven','apply_hdri','place_polyhaven_model','apply_texture']);
+const CREATE_ONLY_TOOLS=new Set(['create_project','create_snapshot']);
 function serverFor(actor,oauthEnabled=false){
  const server=new McpServer({name:'3ditorblox',version:'11.0.0'});
  function tool(name,description,schema,run){
-   server.registerTool(name,{description,inputSchema:schema,...(oauthEnabled?{_meta:{securitySchemes:[{type:'oauth2',scopes:[SCOPE]}]}}:{})},async args=>{
+   const readOnly=READ_ONLY_TOOLS.has(name);
+   const annotations={readOnlyHint:readOnly,destructiveHint:!readOnly&&!CREATE_ONLY_TOOLS.has(name),openWorldHint:EXTERNAL_TOOLS.has(name),idempotentHint:readOnly};
+   const title=name.split('_').map((word,i)=>i===0?word[0].toUpperCase()+word.slice(1):word).join(' ');
+   server.registerTool(name,{title,description,inputSchema:schema,annotations,...(oauthEnabled?{_meta:{securitySchemes:[{type:'oauth2',scopes:[SCOPE]}]}}:{})},async args=>{
      if(!actor)return {isError:true,content:[{type:'text',text:'Authentication required'}],_meta:{'mcp/www_authenticate':[challenge()]}};
      try{const data=await run(args);return {content:[{type:'text',text:JSON.stringify(data)}]};}
      catch(e){return {isError:true,content:[{type:'text',text:JSON.stringify({code:e instanceof HttpError?e.code:'INTERNAL_ERROR',message:e instanceof HttpError?e.message:'Unexpected server error'})}]};}

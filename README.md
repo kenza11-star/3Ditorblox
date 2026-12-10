@@ -79,3 +79,6 @@ Modular editable tree, grass, fern, flowers, rock, log, ruin, and building recip
 
 ### V11 dev.2
 Detailed world generation is default for supported forest/city sizes; explicit Blocks remains available. Foliage has double-sided surfaces with subtle shader wind, water has animated normal ripples in browser preview. These effects are not baked into native Roblox exports. No automatic smoke or fog.
+
+## V12 Poly Haven
+The MCP tools search_polyhaven, apply_hdri and place_polyhaven_model expose all public catalog types and persistent provider references. Existing apply_texture maps remain supported. Preview uses bounded 1K/2K files and glTF dependencies; no bulk mirroring. Powered by Poly Haven · CC0. AmbientOcclusion and AORadius opt into browser SSAO; no automatic fog. Native Roblox export requires separate native assets.
